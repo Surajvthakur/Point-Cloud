@@ -1,7 +1,7 @@
 'use client';
 
 import { useLoader } from '@react-three/fiber';
-import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader';
+import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import * as THREE from 'three';
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { handState } from '@/app/lib/handstate';

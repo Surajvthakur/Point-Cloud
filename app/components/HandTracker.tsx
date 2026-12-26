@@ -27,7 +27,7 @@ export default function HandTracker() {
         minTrackingConfidence: 0.5,
       });
 
-      hands.onResults((results) => {
+      hands.onResults((results: any) => {
         // reset
         gestureState.left = 'NONE';
         gestureState.right = 'NONE';
@@ -38,7 +38,8 @@ export default function HandTracker() {
 
         if (!results.multiHandLandmarks) return;
 
-        results.multiHandLandmarks.forEach((landmarks, i) => {
+        for (let i = 0; i < results.multiHandLandmarks.length; i++) {
+          const landmarks = results.multiHandLandmarks[i];
           // MediaPipe labels are mirrored - your right hand shows as "Left"
           const rawHandedness = results.multiHandedness[i].label;
           const handedness = rawHandedness === 'Left' ? 'Right' : 'Left';
@@ -59,7 +60,7 @@ export default function HandTracker() {
             handState.right.visible = true;
             handState.right.position.set(x, y, z);
           }
-        });
+        }
 
         // 🖐 Right-hand only global gestures
         if (gestureState.right === 'OPEN') {
