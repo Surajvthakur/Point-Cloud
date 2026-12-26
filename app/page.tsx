@@ -4,8 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 import Scene from './components/Scene';
 import UploadPLY from './components/UploadPLY';
 import Hud from './components/Hud';
-import type { AudioStatus, EffectMode } from './components/PointCloud';
+import type {
+  AudioStatus,
+  EffectMode,
+  MorphTarget,
+} from './components/PointCloud';
 import type { TrackerStatus } from './components/HandTracker';
+import {
+  SUPPORTED_EXTENSIONS,
+  isSupportedPointCloudFile,
+} from './lib/loadPointCloud';
 
 const DEFAULT_MODEL_URL = '/models/peony_ed_vc.ply';
 const DEFAULT_MODEL_NAME = 'peony_ed_vc.ply';
@@ -17,6 +25,8 @@ export default function Home() {
   const [fps, setFps] = useState<number>(0);
   const [pointSize, setPointSize] = useState<number>(6.0);
   const [effectMode, setEffectMode] = useState<EffectMode>('AUTO');
+  const [morphTarget, setMorphTarget] = useState<MorphTarget>('NONE');
+  const [glowEnabled, setGlowEnabled] = useState<boolean>(false);
 
   const [cameraEnabled, setCameraEnabled] = useState<boolean>(false);
   const [cameraStatus, setCameraStatus] = useState<TrackerStatus>('off');
@@ -83,7 +93,7 @@ export default function Home() {
       e.preventDefault();
       setIsDragging(false);
       const file = e.dataTransfer.files?.[0];
-      if (!file || !file.name.toLowerCase().endsWith('.ply')) return;
+      if (!file || !isSupportedPointCloudFile(file.name)) return;
       handleLoadModel(URL.createObjectURL(file), file.name);
     },
     [handleLoadModel],
@@ -104,10 +114,13 @@ export default function Home() {
       <div className="h-full w-full">
         <Scene
           plyURL={plyURL}
+          fileName={modelName}
           pointSize={pointSize}
           cameraEnabled={cameraEnabled}
           audioEnabled={audioEnabled}
           effectMode={effectMode}
+          morphTarget={morphTarget}
+          glowEnabled={glowEnabled}
           onPointCount={setPointCount}
           onFpsUpdate={setFps}
           onCameraStatusChange={handleCameraStatusChange}
@@ -122,6 +135,8 @@ export default function Home() {
         fps={fps}
         pointSize={pointSize}
         effectMode={effectMode}
+        morphTarget={morphTarget}
+        glowEnabled={glowEnabled}
         cameraEnabled={cameraEnabled}
         cameraStatus={cameraStatus}
         cameraError={cameraError}
@@ -130,6 +145,8 @@ export default function Home() {
         audioError={audioError}
         onPointSizeChange={setPointSize}
         onEffectModeChange={setEffectMode}
+        onMorphTargetChange={setMorphTarget}
+        onToggleGlow={() => setGlowEnabled((v) => !v)}
         onToggleCamera={() => {
           setCameraError(null);
           setCameraEnabled((v) => !v);
@@ -148,8 +165,11 @@ export default function Home() {
 
       {isDragging && (
         <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="rounded-2xl border-2 border-dashed border-sky-400/70 bg-black/70 px-8 py-6 text-sm font-medium text-sky-200">
-            Drop a .ply point cloud file to load it
+          <div className="rounded-2xl border-2 border-dashed border-sky-400/70 bg-black/70 px-8 py-6 text-center text-sm font-medium text-sky-200">
+            <div>Drop a point cloud model to load it</div>
+            <div className="mt-1 font-mono text-xs text-sky-300/70">
+              {SUPPORTED_EXTENSIONS.join(' · ')}
+            </div>
           </div>
         </div>
       )}

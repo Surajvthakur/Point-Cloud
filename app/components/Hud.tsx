@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { gestureState, type Gesture } from '../lib/gestureState';
-import type { AudioStatus, EffectMode } from './PointCloud';
+import type { AudioStatus, EffectMode, MorphTarget } from './PointCloud';
 import type { TrackerStatus } from './HandTracker';
 
 type HudProps = {
@@ -11,6 +11,8 @@ type HudProps = {
   fps: number;
   pointSize: number;
   effectMode: EffectMode;
+  morphTarget: MorphTarget;
+  glowEnabled: boolean;
   cameraEnabled: boolean;
   cameraStatus: TrackerStatus;
   cameraError: string | null;
@@ -19,6 +21,8 @@ type HudProps = {
   audioError: string | null;
   onPointSizeChange: (size: number) => void;
   onEffectModeChange: (mode: EffectMode) => void;
+  onMorphTargetChange: (target: MorphTarget) => void;
+  onToggleGlow: () => void;
   onToggleCamera: () => void;
   onToggleAudio: () => void;
 };
@@ -29,7 +33,14 @@ const EFFECT_MODES: Array<{ id: EffectMode; label: string }> = [
   { id: 'PULL', label: 'Pull' },
   { id: 'REPEL', label: 'Repel' },
   { id: 'VORTEX', label: 'Vortex' },
+];
+
+const MORPH_TARGETS: Array<{ id: MorphTarget; label: string }> = [
+  { id: 'NONE', label: 'Original' },
   { id: 'SPHERE', label: 'Sphere' },
+  { id: 'TORUS', label: 'Torus' },
+  { id: 'HELIX', label: 'Helix' },
+  { id: 'WAVE', label: 'Wave' },
 ];
 
 function statusDotClass(status: TrackerStatus | AudioStatus): string {
@@ -51,6 +62,8 @@ export default function Hud({
   fps,
   pointSize,
   effectMode,
+  morphTarget,
+  glowEnabled,
   cameraEnabled,
   cameraStatus,
   cameraError,
@@ -59,6 +72,8 @@ export default function Hud({
   audioError,
   onPointSizeChange,
   onEffectModeChange,
+  onMorphTargetChange,
+  onToggleGlow,
   onToggleCamera,
   onToggleAudio,
 }: HudProps) {
@@ -150,6 +165,18 @@ export default function Hud({
 
             <button
               type="button"
+              onClick={onToggleGlow}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
+                glowEnabled
+                  ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-100'
+                  : 'border-white/15 bg-black/55 text-zinc-200 hover:bg-white/10'
+              }`}
+            >
+              Glow
+            </button>
+
+            <button
+              type="button"
               onClick={() => setPanelOpen((v) => !v)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                 panelOpen
@@ -168,10 +195,10 @@ export default function Hud({
           )}
 
           {panelOpen && (
-            <div className="w-64 rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur-md">
+            <div className="w-68 rounded-2xl border border-white/15 bg-black/75 p-4 backdrop-blur-md">
               <div>
                 <div className="mb-2 flex items-center justify-between text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
-                  <span>Shader Effect</span>
+                  <span>Force Field</span>
                   {effectMode !== 'AUTO' && (
                     <span className="font-mono text-sky-300">Manual</span>
                   )}
@@ -189,6 +216,31 @@ export default function Hud({
                       }`}
                     >
                       {mode.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <div className="mb-2 flex items-center justify-between text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
+                  <span>Morph Shape</span>
+                  {morphTarget !== 'NONE' && (
+                    <span className="font-mono text-fuchsia-300">Active</span>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {MORPH_TARGETS.map((target) => (
+                    <button
+                      key={target.id}
+                      type="button"
+                      onClick={() => onMorphTargetChange(target.id)}
+                      className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                        morphTarget === target.id
+                          ? 'border-fuchsia-400/60 bg-fuchsia-500/25 text-white'
+                          : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                      }`}
+                    >
+                      {target.label}
                     </button>
                   ))}
                 </div>

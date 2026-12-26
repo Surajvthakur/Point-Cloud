@@ -1,10 +1,14 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import PointCloud, { type AudioStatus, type EffectMode } from './PointCloud';
+import PointCloud, {
+  type AudioStatus,
+  type EffectMode,
+  type MorphTarget,
+} from './PointCloud';
 import HandTracker, { type TrackerStatus } from './HandTracker';
 import HandSpheres from './HandSpheres';
 import HandOrbitController from './HandOrbitController';
@@ -12,10 +16,13 @@ import ErrorBoundary from './ErrorBoundary';
 
 type SceneProps = {
   plyURL: string;
+  fileName: string;
   pointSize: number;
   cameraEnabled: boolean;
   audioEnabled: boolean;
   effectMode: EffectMode;
+  morphTarget: MorphTarget;
+  glowEnabled: boolean;
   onPointCount: (count: number) => void;
   onFpsUpdate: (fps: number) => void;
   onCameraStatusChange: (status: TrackerStatus, message?: string) => void;
@@ -41,27 +48,15 @@ function FpsMonitor({ onFpsUpdate }: { onFpsUpdate: (fps: number) => void }) {
   return null;
 }
 
-function LoadingSignal({
-  onLoadingChange,
-}: {
-  onLoadingChange: (loading: boolean) => void;
-}) {
-  useEffect(() => {
-    onLoadingChange(true);
-    return () => {
-      onLoadingChange(false);
-    };
-  }, [onLoadingChange]);
-
-  return null;
-}
-
 export default function Scene({
   plyURL,
+  fileName,
   pointSize,
   cameraEnabled,
   audioEnabled,
   effectMode,
+  morphTarget,
+  glowEnabled,
   onPointCount,
   onFpsUpdate,
   onCameraStatusChange,
@@ -69,6 +64,10 @@ export default function Scene({
   onResetModel,
 }: SceneProps) {
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleLoadingChange = useCallback((loading: boolean) => {
+    setIsLoading(loading);
+  }, []);
 
   return (
     <div className="relative h-full w-full">
@@ -98,16 +97,18 @@ export default function Scene({
           <color attach="background" args={['#050508']} />
           <ambientLight intensity={0.8} />
           <FpsMonitor onFpsUpdate={onFpsUpdate} />
-          <Suspense fallback={<LoadingSignal onLoadingChange={setIsLoading} />}>
-            <PointCloud
-              url={plyURL}
-              pointSize={pointSize}
-              audioEnabled={audioEnabled}
-              effectMode={effectMode}
-              onPointCount={onPointCount}
-              onAudioStatusChange={onAudioStatusChange}
-            />
-          </Suspense>
+          <PointCloud
+            url={plyURL}
+            fileName={fileName}
+            pointSize={pointSize}
+            audioEnabled={audioEnabled}
+            effectMode={effectMode}
+            morphTarget={morphTarget}
+            glowEnabled={glowEnabled}
+            onPointCount={onPointCount}
+            onLoadingChange={handleLoadingChange}
+            onAudioStatusChange={onAudioStatusChange}
+          />
           <HandSpheres />
           <HandOrbitController />
           <OrbitControls

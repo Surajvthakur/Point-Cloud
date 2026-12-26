@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { SUPPORTED_ACCEPT, SUPPORTED_EXTENSIONS } from '../lib/loadPointCloud';
 
 type UploadPLYProps = {
   onLoad: (url: string, fileName: string) => void;
@@ -25,17 +26,21 @@ export default function UploadPLY({ onLoad, isCustom, onReset }: UploadPLYProps)
       <input
         ref={inputRef}
         type="file"
-        accept=".ply"
+        accept={SUPPORTED_ACCEPT}
         onChange={handleFile}
         className="hidden"
       />
       <button
         type="button"
+        title={`Supported formats: ${SUPPORTED_EXTENSIONS.join(', ')}`}
         onClick={() => inputRef.current?.click()}
         className="rounded-full border border-white/20 bg-black/65 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:border-white/40 hover:bg-white/15"
       >
-        Upload .ply
+        Upload Model
       </button>
+      <span className="hidden font-mono text-[10px] text-zinc-400 sm:inline">
+        {SUPPORTED_EXTENSIONS.join(' · ')}
+      </span>
       {isCustom && onReset && (
         <button
           type="button"
